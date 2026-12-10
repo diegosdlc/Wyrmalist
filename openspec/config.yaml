@@ -1,0 +1,15 @@
+schema: spec-driven
+
+context: |
+  Games of Tag — central game design toolkit.
+  Repository language: Spanish; preserve technical terms when useful.
+  Markdown templates are reusable and engine-agnostic.
+  All new GitHub projects must adopt SDD with OpenSpec.
+  Do not fill shared templates with individual game data.
+rules:
+  proposal:
+    - Identify affected templates and backward compatibility implications.
+  specs:
+    - Express requirements and testable scenarios.
+  tasks:
+    - Include Markdown link and document consistency checks.
