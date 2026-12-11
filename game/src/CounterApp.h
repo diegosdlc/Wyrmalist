@@ -14,6 +14,7 @@ public:
     DEKI_EXPORT
     Deki::ObjectRef<Deki2D::ButtonComponent> button;
     void Start() override;
+    void Update() override;
 private:
     void Refresh();
     CounterState counter_;
