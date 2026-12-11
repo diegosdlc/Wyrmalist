@@ -1,0 +1,97 @@
+name: Publish Wyrmalist Pages
+
+on:
+  workflow_run:
+    workflows: ["Deki smoke test"]
+    types: [completed]
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/pages.yml'
+      - 'scripts/publish-pages.py'
+  delete:
+  pull_request_target:
+    types: [closed, reopened]
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+  pull-requests: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: wyrmalist-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout trusted publishing code
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Restore durable Pages build state
+        run: |
+          set -euo pipefail
+          store="$RUNNER_TEMP/pages-state"
+          if git ls-remote --exit-code origin refs/heads/pages-state; then
+            git fetch origin refs/heads/pages-state
+            git worktree add --detach "$store" FETCH_HEAD
+          else
+            git worktree add --detach "$store" HEAD
+            git -C "$store" switch --orphan pages-state
+          fi
+          echo "PAGES_STATE=$store" >> "$GITHUB_ENV"
+
+      - name: Assemble stable and development sites
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/publish-pages.py "$PAGES_STATE" "$RUNNER_TEMP/site"
+
+      - name: Save last successful builds
+        run: |
+          set -euo pipefail
+          git -C "$PAGES_STATE" config user.name "github-actions[bot]"
+          git -C "$PAGES_STATE" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$PAGES_STATE" add -A
+          if ! git -C "$PAGES_STATE" diff --cached --quiet; then
+            git -C "$PAGES_STATE" commit -m "Update Pages build state"
+            git -C "$PAGES_STATE" push origin HEAD:refs/heads/pages-state
+          fi
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload full site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/site
+
+      - name: Verify Pages artifact is indexed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for attempt in {1..15}; do
+            count=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts?per_page=100" --jq '[.artifacts[] | select(.name == "github-pages" and .expired == false)] | length')
+            if [[ "$count" == "1" ]]; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Pages artifact not indexed"
+          exit 1
+
+      - name: Deploy Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
