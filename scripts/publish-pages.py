@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble Pages from Deki build artifacts. Never execute preview code."""
+"""Assemble Pages from Godot build artifacts. Never execute preview code."""
 import hashlib
 import html
 import json
@@ -15,9 +15,9 @@ from urllib.parse import quote
 REPO = os.environ["GITHUB_REPOSITORY"]
 STATE = Path(sys.argv[1]).resolve()
 SITE = Path(sys.argv[2]).resolve()
-ARTIFACT = "wyrmalist-web-preview"
-FILES = ("index.html", "index.js", "index.wasm", "index.data")
-EXCLUDED = {"pages-state", "gh-pages"}
+ARTIFACT = "wyrmalist-godot-web"
+FILES = ("index.html", "index.js", "index.wasm", "index.pck")
+EXCLUDED = {"pages-state", "gh-pages", "feat/deki-counter"}
 
 def gh(*args):
     return subprocess.check_output(["gh", *args], text=True)
@@ -50,7 +50,7 @@ def refresh(branch, head, target):
     # Prefer the exact current head; if its build is unavailable, keep the last
     # usable version (including initial bootstrap from a previous same-branch run).
     runs = api(f"repos/{REPO}/actions/runs", branch=branch, per_page=50)["workflow_runs"]
-    runs = [r for r in runs if r["name"] == "Deki smoke test"
+    runs = [r for r in runs if r["name"] == "Godot CI"
             and r["status"] == "completed"
             and r["event"] in ("push", "pull_request", "workflow_dispatch")
             and (r.get("head_repository") or {}).get("full_name") == REPO
@@ -76,10 +76,10 @@ def refresh(branch, head, target):
             if target.exists():
                 shutil.rmtree(target)
             target.mkdir(parents=True)
-            for name in FILES:
-                if (incoming / name).is_symlink():
-                    raise RuntimeError("Unexpected symlink in artifact")
-                shutil.copyfile(incoming / name, target / name)
+            for source in incoming.iterdir():
+                if source.is_symlink() or not source.is_file() or not re.fullmatch(r"index(?:[.][A-Za-z0-9_-]+)+", source.name):
+                    raise RuntimeError(f"Unexpected web artifact entry: {source.name}")
+                shutil.copyfile(source, target / source.name)
             info = {"branch": branch, "sha": sha, "run": run["id"]}
             (target / "build.json").write_text(json.dumps(info, indent=2) + "\n")
             return info
@@ -103,7 +103,7 @@ branches = {b["name"]: b["commit"]["sha"] for b in
             pages(f"repos/{REPO}/branches?per_page=100") if b["name"] not in EXCLUDED}
 prs = pages(f"repos/{REPO}/pulls?state=open&per_page=100")
 prs = [p for p in prs if (p["head"].get("repo") or {}).get("full_name") == REPO]
-cache = STATE / "builds"
+cache = STATE / "builds-godot"
 cache.mkdir(parents=True, exist_ok=True)
 active_keys = {key(branch) for branch in branches}
 for folder in cache.iterdir():
