@@ -2,7 +2,7 @@ name: Publish Wyrmalist Pages
 
 on:
   workflow_run:
-    workflows: ["Deki smoke test"]
+    workflows: ["Godot CI"]
     types: [completed]
   push:
     branches: [main]
