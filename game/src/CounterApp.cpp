@@ -1,4 +1,5 @@
 #include "CounterApp.h"
+#include "WaveshareTouch.h"
 #include <cstdio>
 
 void CounterApp::Start() {
@@ -11,6 +12,11 @@ void CounterApp::Start() {
         });
     }
     Refresh();
+    WaveshareTouch::Start();
+}
+
+void CounterApp::Update() {
+    WaveshareTouch::Update();
 }
 
 void CounterApp::Refresh() {
