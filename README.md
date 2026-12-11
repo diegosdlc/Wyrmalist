@@ -1,29 +1,38 @@
-# Game Design Toolkit
+# Wyrmalist
 
-Repositorio de referencia de Games of Tag para iniciar y documentar videojuegos.
+Juego de fantasía y criaturas elementales de Games of Tag. Proyecto en desarrollo.
 
-## Plantillas
+## Arquitectura
 
-| Documento | Uso |
-| --- | --- |
-| [Game Design Document](templates/GDD.md) | Diseño del juego y sus sistemas. |
-| [Technical Design Document](templates/TechnicalDesignDocument.md) | Arquitectura y decisiones técnicas. |
-| [Art Bible](templates/ArtBible.md) | Dirección artística y audiovisual. |
-| [Game Pitch](templates/GamePitch.md) | Presentación breve del concepto. |
+- Godot 4.5.1 estable + GDScript.
+- Android e iOS como plataformas objetivo; Web como preview de desarrollo.
+- Compatibility Renderer; Web sin hilos.
+- El GPS, los mapas reales y el ESP32 no son requisitos del juego.
 
-## Directrices
+## Probar
 
-- [Diseño de juegos](guidelines/GameDesign.md)
-- [Desarrollo con OpenSpec](guidelines/Development.md)
+- [Versión estable](https://diegosdlc.github.io/Wyrmalist/)
+- [Previews por rama y PR](https://diegosdlc.github.io/Wyrmalist/preview/)
+- [GitHub Actions — APK Android y resultados](https://github.com/diegosdlc/Wyrmalist/actions)
 
-## Inicio de un proyecto
+El prototipo inicial contiene un botón y un contador. Abrir `game/project.godot` con Godot 4.5.1 (también en Android) y ejecutar la escena principal.
 
-1. Crear el repositorio del juego e inicializar OpenSpec.
-2. Copiar las plantillas necesarias a `docs/` y registrar el commit de origen.
-3. Completar el pitch y el GDD progresivamente; registrar incertidumbres como pendientes.
-4. Mantener imágenes del juego en `docs/assets/`, junto a los documentos.
-5. Traducir las decisiones aprobadas a especificaciones verificables antes de implementar.
+## Desarrollo
 
-Las plantillas originales no se rellenan con información de un juego concreto. Cada juego conserva su propia copia y su historial.
+```sh
+godot --headless --path game --editor --import
+godot --headless --path game --script res://tests/smoke_test.gd
+```
 
-Este repositorio es la referencia central, no el repositorio de ningún juego. Los cambios al toolkit también siguen [OpenSpec](https://github.com/Fission-AI/OpenSpec).
+Las exportaciones Web y Android se validan en CI de forma independiente. Los APK de depuración se firman con una clave temporal del runner; para reemplazar un APK anterior firmado con otra clave puede ser necesario desinstalarlo (se perderían datos locales). No sirven para distribución de producción.
+
+iOS: instalar las plantillas coincidentes, abrir el proyecto en Godot para macOS, configurar el equipo Apple y exportar el preset iOS a un proyecto Xcode. Configurar firma y compilar en Xcode para el dispositivo. No se han configurado credenciales Apple ni validado aún esa exportación.
+
+## Documentación
+
+- [Arquitectura técnica](docs/TechnicalDesignDocument.md)
+- [Cambio OpenSpec: Godot móvil](openspec/changes/godot-mobile/proposal.md)
+- [Directrices de desarrollo](guidelines/Development.md)
+- [Plantillas del toolkit](https://github.com/diegosdlc/game-design-toolkit)
+
+El experimento Deki/ESP32 se conserva en la PR histórica #1, fuera de la arquitectura activa.
