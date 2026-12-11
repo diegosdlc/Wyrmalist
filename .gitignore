@@ -1,0 +1,10 @@
+# Godot generated imports and private editor state
+.godot/
+build/
+*.apk
+*.aab
+*.ipa
+*.keystore
+*.jks
+export_credentials.cfg
+.DS_Store
