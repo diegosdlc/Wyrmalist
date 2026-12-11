@@ -1,0 +1,40 @@
+{
+  "id": "waveshare_esp32s3_amoled_175",
+  "displayName": "Waveshare ESP32-S3 Touch AMOLED 1.75 / G",
+  "family": "espressif",
+  "framework": "espidf",
+  "frameworkOptions": {
+    "idfTarget": "esp32s3",
+    "mcuChip": "esp32s3",
+    "cpuFreqHz": 240000000,
+    "flashSize": 16777216,
+    "psramMode": "oct",
+    "sdkconfig": [
+      "CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y",
+      "CONFIG_ESP32S3_INSTRUCTION_CACHE_32KB=y"
+    ]
+  },
+  "externalMemorySize": 8388608,
+  "screenWidth": 466,
+  "screenHeight": 466,
+  "screenDiagonalInches": 1.75,
+  "colorFormat": "RGB565",
+  "provides": [
+    "filesystem",
+    "threads",
+    "psram",
+    "spi",
+    "i2c",
+    "wifi",
+    "bluetooth"
+  ],
+  "requiresPackages": [
+    "deki-esp32-integration",
+    "deki-display"
+  ],
+  "defines": [
+    "ESP32",
+    "WYRMALIST_WAVESHARE"
+  ],
+  "bootScene": "platforms/waveshare_esp32s3_amoled_175/boot.scene"
+}
