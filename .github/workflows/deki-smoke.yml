@@ -43,7 +43,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p "$RUNNER_TEMP/deki-download" "$RUNNER_TEMP/deki"
-          gh release download 0.40.1 --repo dekiengine/deki-editor --pattern '*linux*x86_64*.tar.gz*' --dir "$RUNNER_TEMP/deki-download"
+          gh release download 0.50.1 --repo dekiengine/deki-editor --pattern '*linux*x86_64*.tar.gz*' --dir "$RUNNER_TEMP/deki-download"
           cd "$RUNNER_TEMP/deki-download"
           sha256sum -c *.sha256
           tar -xzf *.tar.gz -C "$RUNNER_TEMP/deki"
@@ -60,7 +60,7 @@ jobs:
           TARGET: ${{ matrix.target }}
         run: |
           if [ "$TARGET" = lilygo_t_deck ]; then
-            xvfb-run -a "$DEKI_EDITOR" --packages-add deki-lilygo-boards --version 0.40.0 "$DEKI_PROJECT"
+            xvfb-run -a "$DEKI_EDITOR" --packages-add deki-lilygo-boards --version 0.50.0 "$DEKI_PROJECT"
             toolchain=esp-idf
           else
             toolchain=emscripten
