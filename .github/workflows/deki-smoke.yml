@@ -8,7 +8,7 @@ on:
       - '.github/workflows/deki-smoke.yml'
       - 'openspec/changes/deki-counter/**'
   push:
-    branches: [main]
+    branches-ignore: [pages-state, gh-pages]
     paths:
       - 'game/**'
       - 'scripts/**'
@@ -21,6 +21,7 @@ permissions:
 
 jobs:
   web:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -71,13 +72,9 @@ jobs:
           name: wyrmalist-web-preview
           path: site
           if-no-files-found: error
-      - name: Upload Pages artifact
-        if: github.ref == 'refs/heads/main'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
 
   esp32-reference:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -129,18 +126,3 @@ jobs:
             ${{ env.DEKI_PROJECT }}/generated/build/**/*.bin
             ${{ env.DEKI_PROJECT }}/generated/build/**/flasher_args.json
           if-no-files-found: error
-
-  deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: web
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy Deki web build
-        id: deployment
-        uses: actions/deploy-pages@v4
