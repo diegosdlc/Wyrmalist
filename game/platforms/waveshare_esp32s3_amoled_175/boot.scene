@@ -10,6 +10,30 @@
           "components": [
             {
               "properties": {
+                "i2cHz": 100000,
+                "i2cPort": 0,
+                "sclPin": 14,
+                "sdaPin": 15
+              },
+              "type": "DekiI2c::I2CBusComponent"
+            }
+          ],
+          "id": 602,
+          "name": "I2C Bus",
+          "transform": {
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "active": true,
+          "children": [],
+          "components": [
+            {
+              "properties": {
                 "io2Pin": 6,
                 "io3Pin": 7,
                 "maxTransferBytes": 32768,
@@ -53,7 +77,7 @@
                 "offsetY": 0,
                 "panelHeight": 466,
                 "panelWidth": 466,
-                "rgbOrder": false,
+                "rgbOrder": true,
                 "rotation": "Portrait",
                 "rstPin": 39,
                 "spiHost": 1,
@@ -79,6 +103,10 @@
         {
           "properties": {
             "setupComponents": [
+              {
+                "id": 602,
+                "typeId": 1919918867
+              },
               {
                 "id": 604,
                 "typeId": 2470648303
