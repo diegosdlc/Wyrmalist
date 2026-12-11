@@ -36,8 +36,93 @@ jobs:
       - name: Install Linux runtime dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb xauth libgl1 libegl1 libx11-6 libxext6 libxrandr2 libxi6 libxcursor1 libxfixes3 libxss1 libasound2t64 libdbus-1-3 libwayland-client0 libxkbcommon0 libfreetype6 git-lfs python3-venv ninja-build cmake
+          sudo apt-get install -y xvfb xauth libgl1 libegl1 libx11-6 libxext6 libxrandr2 libxi6 libxcursor1 libxfixes3 libxss1 libasound2t64 libdbus-1-3 libwayland-client0 libxkbcommon0 libfreetype6 git-lfs python3-venv ninja-build cmake libstb-dev
           git lfs install
+          # Deki's audio editor includes stb_vorbis.c; Ubuntu packages the same implementation as a header.
+          mkdir -p "$RUNNER_TEMP/deki-compat-include"
+          vorbis=$(dpkg -L libstb-dev | grep -E '/stb_vorbis\.(h|c)
+      - name: Download pinned Deki Editor and verify checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/deki-download" "$RUNNER_TEMP/deki"
+          gh release download 0.50.1 --repo dekiengine/deki-editor --pattern '*linux*x86_64*.tar.gz*' --dir "$RUNNER_TEMP/deki-download"
+          cd "$RUNNER_TEMP/deki-download"
+          sha256sum -c *.sha256
+          tar -xzf *.tar.gz -C "$RUNNER_TEMP/deki"
+          editor=$(find "$RUNNER_TEMP/deki" -type f -name DekiEditor -print -quit)
+          test -n "$editor"
+          chmod +x "$editor"
+          echo "DEKI_EDITOR=$editor" >> "$GITHUB_ENV"
+          echo "DEKI_PROJECT=$RUNNER_TEMP/WyrmalistCounter" >> "$GITHUB_ENV"
+      - name: Create Deki project and scene
+        run: |
+          xvfb-run -a python3 scripts/create-deki-counter.py "$DEKI_EDITOR" "$DEKI_PROJECT"
+      - name: Select platform and install cross compiler
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          if [ "$TARGET" = lilygo_t_deck ]; then
+            xvfb-run -a "$DEKI_EDITOR" --packages-add deki-lilygo-boards --version 0.50.0 "$DEKI_PROJECT"
+            toolchain=esp-idf
+          else
+            toolchain=emscripten
+          fi
+          xvfb-run -a "$DEKI_EDITOR" --headless --tool set_active_platform --args "{\"platform_id\":\"$TARGET\"}" "$DEKI_PROJECT"
+          xvfb-run -a "$DEKI_EDITOR" --install-toolchain "$toolchain" --platform "$TARGET" "$DEKI_PROJECT"
+      - name: Build Deki target
+        env:
+          TARGET: ${{ matrix.target }}
+        run: xvfb-run -a "$DEKI_EDITOR" --build-firmware --platform "$TARGET" "$DEKI_PROJECT"
+      - name: Verify browser output
+        if: matrix.target == 'web'
+        run: |
+          out="$DEKI_PROJECT/generated/build/web/build/bin/Release"
+          for file in index.html index.js index.wasm index.data; do
+            test -s "$out/$file"
+          done
+          mkdir -p site
+          cp "$out"/index.* site/
+      - name: Upload web preview
+        if: matrix.target == 'web'
+        uses: actions/upload-artifact@v4
+        with:
+          name: wyrmalist-web-preview
+          path: site
+          if-no-files-found: error
+      - name: Upload reference firmware (not for Waveshare)
+        if: matrix.target == 'lilygo_t_deck'
+        uses: actions/upload-artifact@v4
+        with:
+          name: esp32-reference-lilygo-t-deck
+          path: |
+            ${{ env.DEKI_PROJECT }}/generated/build/**/*.bin
+            ${{ env.DEKI_PROJECT }}/generated/build/**/flasher_args.json
+          if-no-files-found: error
+      - name: Upload Pages artifact
+        if: matrix.target == 'web' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy Deki web build
+        id: deployment
+        uses: actions/deploy-pages@v4
+ | head -n 1)
+          test -f "$vorbis"
+          ln -s "$vorbis" "$RUNNER_TEMP/deki-compat-include/stb_vorbis.c"
+          echo "CPATH=$RUNNER_TEMP/deki-compat-include" >> "$GITHUB_ENV"
       - name: Download pinned Deki Editor and verify checksum
         env:
           GH_TOKEN: ${{ github.token }}
