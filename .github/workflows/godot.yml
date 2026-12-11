@@ -66,11 +66,13 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+      - name: Install Android SDK command-line tools
+        uses: android-actions/setup-android@v3
       - name: Configure SDK and temporary debug signing
         run: |
           sdkmanager --install "platform-tools" "build-tools;35.0.0" "platforms;android-35"
           mkdir -p "$HOME/.android" "$HOME/.config/godot"
-          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          test -f "$HOME/.android/debug.keystore" || keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           cat > "$HOME/.config/godot/editor_settings-4.5.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
 
