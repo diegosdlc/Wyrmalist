@@ -72,15 +72,17 @@ text = "Deki2D::TextComponent"
 shape = "Deki2D::ShapeComponent"
 collider = "DekiInput::InputCollider"
 button = "Deki2D::ButtonComponent"
-# Reuse the starter's font asset and camera; use world units (16 px/m).
+# Reuse the starter font at its original 16 px size. Deki 0.50.1 can
+# retain its baked GUID when a different font size is set via scene tools.
+# Keeping the original size avoids a dangling asset during export.
 step("rename_object", {"object_id": hello, "name": "Readout"})
 pos(hello, 0, 2.0)
 for k, v in {"text": "0", "align": "Center", "width": 10, "height": 3,
-             "fontSize": 40, "sortingOrder": 10, "color": "#FFFFFFFF"}.items():
+             "fontSize": 16, "sortingOrder": 10, "color": "#FFFFFFFF"}.items():
     prop(hello, text, k, v)
 step("duplicate_object", {"object_id": hello, "name": "Title", "x": 0, "y": 5}, "title")
 prop(ref("title"), text, "text", "WYRMALIST")
-prop(ref("title"), text, "fontSize", 18)
+prop(ref("title"), text, "fontSize", 16)
 step("create_object", {"name": "Increment"}, "button")
 pos(ref("button"), 0, -2.0)
 add(ref("button"), shape)
@@ -95,7 +97,7 @@ prop(ref("button"), button, "inputCollider", ref("button"))
 step("duplicate_object", {"object_id": hello, "name": "Button label",
                            "x": 0, "y": -2.0}, "label")
 prop(ref("label"), text, "text", "+1")
-prop(ref("label"), text, "fontSize", 24)
+prop(ref("label"), text, "fontSize", 16)
 step("create_object", {"name": "CounterApp"}, "app")
 add(ref("app"), "CounterApp")
 prop(ref("app"), "CounterApp", "readout", hello)
