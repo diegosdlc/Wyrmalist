@@ -55,6 +55,15 @@ jobs:
       - name: Select web and install Emscripten
         run: |
           xvfb-run -a "$DEKI_EDITOR" --headless --tool set_active_platform --args '{"platform_id":"web"}' "$DEKI_PROJECT"
+          # Match the actual Waveshare framebuffer, not just its CSS size.
+          python3 - "$DEKI_PROJECT/platforms/web/web.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          path = Path(sys.argv[1])
+          data = json.loads(path.read_text())
+          data.update(screenWidth=466, screenHeight=466)
+          path.write_text(json.dumps(data, indent=2) + "\n")
+          PY
           xvfb-run -a "$DEKI_EDITOR" --install-toolchain emscripten --platform web "$DEKI_PROJECT"
       - name: Build Deki web
         run: xvfb-run -a "$DEKI_EDITOR" --build-firmware --platform web "$DEKI_PROJECT"
@@ -66,6 +75,25 @@ jobs:
           done
           mkdir -p site
           cp "$out"/index.* site/
+          # The physical AMOLED hides the corners of its square framebuffer.
+          # Keep SDL's canvas at its native size so input and render coordinates agree.
+          python3 - site/index.html <<'PY'
+          import sys
+          from pathlib import Path
+          path = Path(sys.argv[1])
+          page = path.read_text()
+          if page.count("</head>") != 1 or 'id="canvas"' not in page:
+              raise SystemExit("Unexpected Deki HTML shell")
+          style = """<style id="wyrmalist-round-display">
+          #canvas {
+            border-radius: 50%;
+            clip-path: circle(50% at 50% 50%);
+            touch-action: none;
+          }
+          </style>
+          """
+          path.write_text(page.replace("</head>", style + "</head>", 1))
+          PY
       - name: Upload web preview
         uses: actions/upload-artifact@v4
         with:
