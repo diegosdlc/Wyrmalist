@@ -1,0 +1,106 @@
+{
+  "formatVersion": 1,
+  "objects": [
+    {
+      "active": true,
+      "children": [
+        {
+          "active": true,
+          "children": [],
+          "components": [
+            {
+              "properties": {
+                "io2Pin": 6,
+                "io3Pin": 7,
+                "maxTransferBytes": 32768,
+                "misoPin": 5,
+                "mosiPin": 4,
+                "sclkPin": 38,
+                "spiHost": 1
+              },
+              "type": "DekiSpi::SPIBusComponent"
+            }
+          ],
+          "id": 604,
+          "name": "QSPI Bus (SPI2: display)",
+          "transform": {
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "active": true,
+          "children": [],
+          "components": [
+            {
+              "properties": {
+                "asyncPresent": false,
+                "blInvert": false,
+                "blPin": -1,
+                "busType": "QSPI",
+                "controller": "CO5300",
+                "csPin": 12,
+                "dcPin": -1,
+                "doubleBuffer": false,
+                "initSequence": "FE 20; 19 10; 1C A0; FE 00; C4 80; 3A 55; 35 00; 53 20; 51 FF; 63 FF; 2A 00 06 01 D7; 2B 00 00 01 D1 delay 600; 11 delay 600; 29",
+                "invertColor": false,
+                "memoryHeight": 466,
+                "memoryWidth": 472,
+                "offsetX": 6,
+                "offsetY": 0,
+                "panelHeight": 466,
+                "panelWidth": 466,
+                "rgbOrder": false,
+                "rotation": "Portrait",
+                "rstPin": 39,
+                "spiHost": 1,
+                "spiWriteHz": 40000000,
+                "tePin": -1,
+                "usePsram": true
+              },
+              "type": "DekiDisplay::DisplayPanelComponent"
+            }
+          ],
+          "id": 601,
+          "name": "Waveshare CO5300 466x466",
+          "transform": {
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "x": 0,
+            "y": 0
+          }
+        }
+      ],
+      "components": [
+        {
+          "properties": {
+            "setupComponents": [
+              {
+                "id": 604,
+                "typeId": 2470648303
+              },
+              {
+                "id": 601,
+                "typeId": 183569787
+              }
+            ]
+          },
+          "type": "Deki::PlatformSetupComponent"
+        }
+      ],
+      "id": 1,
+      "name": "Setup",
+      "transform": {
+        "rotation": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "x": 0,
+        "y": 0
+      }
+    }
+  ]
+}
