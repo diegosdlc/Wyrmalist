@@ -3,7 +3,7 @@
 This is an experimental Deki integration, not the finished game. The C++ source and scene generation script are the source of truth. No separate browser game is maintained.
 
 ## Build
-Use Deki Editor 0.40.1 with the bundled compiler. From the repository root:
+Use Deki Editor 0.50.1 with the bundled compiler. From the repository root:
 
 ```sh
 python3 scripts/create-deki-counter.py /path/to/DekiEditor /tmp/WyrmalistCounter
